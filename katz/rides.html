@@ -49,7 +49,7 @@ textarea{min-height:84px;resize:vertical}
 </head>
 <body>
 <main>
-  <nav><a id="back" href="index.html">חזרה לדף הראשי</a></nav>
+  <nav><a id="back" href="index.html">חזרה לדף הראשי</a><a id="lnkBidul" href="bidul.html">דף הבידול</a></nav>
   <div id="err" class="bad hidden"></div>
 
   <div id="app">
@@ -133,6 +133,7 @@ textarea{min-height:84px;resize:vertical}
     return;
   }
   $('back').href = 'index.html?k=' + encodeURIComponent(K);
+  $('lnkBidul').href = 'bidul.html?k=' + encodeURIComponent(K);
 
   var rides = [];
   var mode = 'offer';

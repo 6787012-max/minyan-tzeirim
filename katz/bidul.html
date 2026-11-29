@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>בידול בשלושה רבדים</title>
+<style>
+:root{--bg:#f7f5f0;--fg:#1d1d1f;--card:#ffffff;--line:#d9d4c7;--accent:#1f5f8b;--ok:#2e7d32;--err:#b3261e;--muted:#5f6368;--soft:#e9f0f6;--tint:#f1f6fb}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#15171a;--fg:#f2f2f2;--card:#1f2226;--line:#3a3f46;--accent:#7fb8e6;--ok:#7bd88f;--err:#ff8a80;--muted:#b0b4ba;--soft:#22303c;--tint:#1d2933}}
+:root[data-theme="dark"]{--bg:#15171a;--fg:#f2f2f2;--card:#1f2226;--line:#3a3f46;--accent:#7fb8e6;--ok:#7bd88f;--err:#ff8a80;--muted:#b0b4ba;--soft:#22303c;--tint:#1d2933}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--fg);font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:17px;line-height:1.6;overflow-wrap:anywhere}
+main{max-width:680px;margin:0 auto;padding:14px 16px 56px}
+nav{font-size:16px;margin-bottom:6px}
+nav a{color:var(--accent);margin-left:12px}
+h1{font-size:28px;margin:8px 0 2px;text-align:center}
+.sub{text-align:center;color:var(--muted);margin:0 0 14px;font-size:16px}
+.intro{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:16px;margin:0 0 12px}
+.namebox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.lbl{display:block;font-weight:700;color:var(--accent);font-size:16px}
+.pname{display:none}
+input,textarea{width:100%;font:inherit;font-size:17px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);margin-top:4px;display:block;max-width:100%}
+textarea{min-height:70px;resize:none;overflow:hidden;line-height:1.6}
+.progress{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:10px;position:sticky;top:0;z-index:5}
+.count{font-size:16px;font-weight:700;color:var(--fg)}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:6px}
+.bar div{height:100%;width:0;background:var(--accent);transition:width .3s}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}
+.btn{min-height:44px;padding:8px 14px;font:inherit;font-size:16px;font-weight:700;border-radius:10px;border:2px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.danger{background:transparent;color:var(--err);border-color:var(--err)}
+.saved{font-size:15px;font-weight:700;color:var(--ok);min-height:22px;margin-top:4px}
+.saved.err{color:var(--err)}
+.rabad{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 0 14px;margin:18px 0;overflow:hidden}
+.sumblock{border:2px solid var(--accent)}
+.rhead{background:var(--accent);color:#fff;padding:12px 16px;display:flex;gap:10px;align-items:center}
+.rnum{background:#fff;color:var(--accent);border-radius:50%;width:34px;height:34px;flex:0 0 34px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+.rtitle{font-size:21px;font-weight:800}
+.rbody{padding:4px 16px 0}
+.q{margin:14px 0 4px}
+.qlabel{font-size:17px;font-weight:700;margin:0}
+.fnum{font-size:15px;font-weight:700;color:var(--accent);margin-top:8px}
+.box{background:var(--tint);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:14px 0 4px;font-size:16px}
+.box b{display:block;margin-bottom:4px}
+.box ul{margin:6px 0 0;padding-right:20px}
+.ans{display:none}
+.foot{text-align:center;color:var(--muted);font-size:14px;margin-top:20px}
+@media print{
+  @page{size:A4;margin:14mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{background:#fff!important;color:#000!important;font-size:12pt}
+  nav,.progress,.actions,.intro,.namebox,.foot,textarea,.saved{display:none!important}
+  .pname{display:block!important;font-size:14pt;margin:6px 0 10px;text-align:center}
+  main{max-width:none;padding:0}
+  h1{font-size:22pt;margin:0}
+  .sub{font-size:11pt;margin:0 0 6px}
+  .rabad{border:1px solid #888;border-radius:0;margin:0;page-break-before:always;overflow:visible}
+  .rabad.first{page-break-before:auto}
+  .rhead{background:#1f5f8b!important;color:#fff!important;padding:8px 12px}
+  .rnum{width:26px;height:26px;flex-basis:26px;font-size:13pt}
+  .rtitle{font-size:15pt}
+  .rbody{padding:4px 10px}
+  .q{break-inside:avoid;margin:10px 0 2px}
+  .qlabel{font-size:12pt}
+  .fnum{font-size:11pt}
+  .ans{display:block!important;white-space:pre-wrap;border:1px solid #888;border-radius:6px;padding:6px 8px;min-height:40px;font-size:12pt;margin-top:4px;line-height:1.5}
+  .box{background:#f0f4f8!important;border:1px solid #999;font-size:11pt;break-inside:avoid}
+  .sumblock{border:2px solid #1f5f8b}
+}
+</style>
+</head>
+<body>
+<main>
+  <nav><a id="lnkHome" href="index.html">דף ראשי</a><a id="lnkRides" href="rides.html">נסיעות לצפת</a><a id="lnkCourse" href="course.html">עמוד הקורס</a></nav>
+
+  <h1>בידול בשלושה רבדים</h1>
+  <p class="sub">בס"ד · קורס מנחי ODT, מרכז גישה</p>
+  <p class="intro">ממלאים כאן, הכול נשמר אוטומטית במכשיר שלך. בסוף אפשר להדפיס או לשמור כ-PDF.</p>
+
+  <div class="namebox">
+    <label class="lbl" for="name">שם</label>
+    <input id="name" type="text" maxlength="60" autocomplete="off">
+    <div class="pname" id="pname"></div>
+  </div>
+
+  <div class="progress">
+    <div class="count" id="count"></div>
+    <div class="bar"><div id="bar"></div></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="copyBtn" type="button">העתקה</button>
+    <button class="btn ghost" id="printBtn" type="button">הדפסה / שמירה כ-PDF</button>
+    <button class="btn danger" id="clearBtn" type="button">ניקוי הדף</button>
+  </div>
+  <div class="saved" id="saved" aria-live="polite"></div>
+
+  <div id="rabads"></div>
+
+  <p class="foot">התשובות נשמרות רק בדפדפן של המכשיר הזה. כדי לשמור אותן, אפשר להעתיק או להדפיס.</p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  var K = new URLSearchParams(location.search).get('k') || '';
+  var q = K ? '?k=' + encodeURIComponent(K) : '';
+  $('lnkHome').href = 'index.html' + q;
+  $('lnkRides').href = 'rides.html' + q;
+  $('lnkCourse').href = 'course.html' + q;
+
+  var STORE = 'bidul_v1';
+  var ITEMS = [
+    { num: '1', title: 'בידול ברמה האישית' },
+    { q: 'str', label: 'רשום 5 חוזקות אישיות שלך שמאפשרות ללקוחות שלך תוצאות מדהימות:', n: 5 },
+    { q: 'journey', label: "רשום את השלבים העיקריים במסע שלך, בדרך שלך לעולם ה-ODT (סיפור חיים, ספר שקראת, טיפול שהלכת בעצמך וכו')" },
+    { q: 'self', label: 'מעולה! ועכשיו כתוב במילים שלך, איזה אדם מיוחד אתה! שים לב, יש לך 80 שנה להתאמן על ביקורת, עכשיו המטרה היא להתמקד רק בחיובי אז תרשה לעצמך לעוף על עצמך:' },
+    { num: '2', title: 'בידול ברמה המקצועית' },
+    { box: { title: 'מקצועיות אמיתית נבנית בשני שלבים', bullets: [
+      'שיטת הדגל – השיטה המרכזית שבה אני מאמין ואיתה אני עובד',
+      'מקצועות תומכים – שיטות וגישות נוספות שלמדתי ומשמשים עבורי ככלים נוספים'
+    ] } },
+    { q: 'method', label: 'כתוב באיזו שיטה אתה עובד, ומה יש בה שאין בשיטות אחרות:' },
+    { q: 'why', label: 'מה גרם לך ללמוד דווקא את השיטה הזאת?' },
+    { q: 'training', label: 'כתוב על ההכשרות, הלימודים והסדנאות שעברת (כמובן, רק אלו שקשורים לעסק שלך)' },
+    { q: 'extra', label: 'כתוב כמה דברים נוספים שמוסיפים לך ברמה המקצועית (חכמת חיים, ספרים שקראת, מקורות יהודיים וכדומה)' },
+    { num: '3', title: 'בידול ברמת התהליך' },
+    { box: { text: 'התהליך למעשה משלב יחד את שני הרבדים השונים של הבידול, הפן האישי והפן המקצועי, השילוב והאריגה של שניהם הם שמאפשרים לתהליך אצלי להיות יחודי ושונה כך שלמעשה אני האדם היחיד בעולם שמעביר את התהליך באופן המדהים הזה!' } },
+    { q: 'milestones', label: 'כתוב את אבני הדרך המרכזיות אצלך, התחלה אמצע וסוף:' },
+    { q: 'free', label: 'כתוב בשפה חופשית, מה הופך את התהליך אצלך, לטוב כל כך:' },
+    { num: '★', title: 'סיכום הבידול שלי', sum: true },
+    { q: 'me', label: 'כתוב במילים שלך, מי אתה, ומה הופך אותך למנחה טוב כל כך:' }
+  ];
+
+  var state = { name: '', v: {} };
+  var fields = [];
+
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(STORE) || 'null');
+      if (s && typeof s === 'object') {
+        state.name = typeof s.name === 'string' ? s.name : '';
+        state.v = (s.v && typeof s.v === 'object') ? s.v : {};
+      }
+    } catch (e) {}
+  }
+  function persist() {
+    try { localStorage.setItem(STORE, JSON.stringify(state)); return true; }
+    catch (e) { return false; }
+  }
+
+  function grow(t) {
+    t.style.height = 'auto';
+    t.style.height = (t.scrollHeight + 2) + 'px';
+  }
+
+  var statusTimer = null;
+  function showStatus(text, isErr, fade) {
+    var st = $('saved');
+    clearTimeout(statusTimer);
+    st.textContent = text;
+    st.className = isErr ? 'saved err' : 'saved';
+    if (fade) statusTimer = setTimeout(function () { st.textContent = ''; }, 1500);
+  }
+
+  function updateCount() {
+    var filled = fields.filter(function (f) { return f.ta.value.trim() !== ''; }).length;
+    var total = fields.length;
+    $('count').textContent = 'מולאו ' + filled + ' מתוך ' + total + ' שאלות';
+    $('bar').style.width = (total ? Math.round(filled / total * 100) : 0) + '%';
+  }
+
+  function onChange() {
+    updateCount();
+    if (persist()) showStatus('נשמר ✓', false, true);
+    else showStatus('לא נשמר במכשיר. אפשר להעתיק את הדף כדי לשמור', true, false);
+  }
+
+  function addField(parent, key, label) {
+    var wrap = el('div', 'field');
+    if (label) wrap.appendChild(el('div', 'fnum', label));
+    var ta = el('textarea');
+    ta.id = 'f_' + key;
+    ta.value = state.v[key] || '';
+    var ans = el('div', 'ans');
+    ans.textContent = ta.value;
+    ta.addEventListener('input', function () {
+      state.v[key] = ta.value;
+      grow(ta);
+      ans.textContent = ta.value;
+      onChange();
+    });
+    wrap.appendChild(ta);
+    wrap.appendChild(ans);
+    parent.appendChild(wrap);
+    fields.push({ key: key, ta: ta });
+  }
+
+  function build() {
+    var root = $('rabads');
+    var card = null, body = null;
+    ITEMS.forEach(function (it) {
+      if (it.num !== undefined) {
+        card = el('section', 'rabad' + (it.sum ? ' sumblock' : '') + (root.children.length === 0 ? ' first' : ''));
+        var head = el('div', 'rhead');
+        head.appendChild(el('div', 'rnum', it.num));
+        head.appendChild(el('div', 'rtitle', it.title));
+        card.appendChild(head);
+        body = el('div', 'rbody');
+        card.appendChild(body);
+        root.appendChild(card);
+      } else if (it.box) {
+        var b = el('div', 'box');
+        if (it.box.title) b.appendChild(el('b', '', it.box.title));
+        if (it.box.text) b.appendChild(el('div', '', it.box.text));
+        if (it.box.bullets) {
+          var ul = el('ul');
+          it.box.bullets.forEach(function (t) { ul.appendChild(el('li', '', t)); });
+          b.appendChild(ul);
+        }
+        body.appendChild(b);
+      } else if (it.q) {
+        var qd = el('div', 'q');
+        qd.appendChild(el('div', 'qlabel', it.label));
+        if (it.n) {
+          for (var i = 1; i <= it.n; i++) addField(qd, it.q + '_' + i, i + '.');
+        } else {
+          addField(qd, it.q, '');
+        }
+        body.appendChild(qd);
+      }
+    });
+  }
+
+  function buildText() {
+    var lines = ['בידול בשלושה רבדים', 'שם: ' + (state.name || ''), ''];
+    var body = null;
+    function val(key) { return (state.v[key] || '').trim() || '(לא מולא)'; }
+    ITEMS.forEach(function (it) {
+      if (it.num !== undefined) {
+        lines.push('');
+        lines.push(it.num + '. ' + it.title);
+      } else if (it.box) {
+        if (it.box.title) lines.push(it.box.title);
+        if (it.box.text) lines.push(it.box.text);
+        if (it.box.bullets) it.box.bullets.forEach(function (t) { lines.push('• ' + t); });
+        lines.push('');
+      } else if (it.q) {
+        lines.push(it.label);
+        if (it.n) {
+          for (var i = 1; i <= it.n; i++) lines.push(i + '. ' + val(it.q + '_' + i));
+        } else {
+          lines.push(val(it.q));
+        }
+        lines.push('');
+      }
+    });
+    return lines.join('\n');
+  }
+
+  function copyAll() {
+    var t = buildText();
+    function done() { showStatus('הועתק ✓. אפשר להדביק בוואטסאפ או במייל', false, true); }
+    function fallback() {
+      var ta = el('textarea');
+      ta.value = t;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) done();
+      else showStatus('לא הצלחתי להעתיק. אפשר לסמן את הטקסט ידנית', true, false);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(t).then(done, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function clearAll() {
+    if (!confirm('למחוק את כל התשובות והשם בדף? אי אפשר לשחזר.')) return;
+    state = { name: '', v: {} };
+    $('name').value = '';
+    $('pname').textContent = '';
+    fields.forEach(function (f) { f.ta.value = ''; grow(f.ta); f.ta.parentNode.querySelector('.ans').textContent = ''; });
+    updateCount();
+    if (persist()) showStatus('הדף נוקה', false, true);
+    else showStatus('הדף נוקה על המסך, אבל השמירה במכשיר נכשלה', true, false);
+  }
+
+  load();
+  build();
+  $('name').value = state.name;
+  $('pname').textContent = 'שם: ' + state.name;
+  $('name').addEventListener('input', function () {
+    state.name = $('name').value;
+    $('pname').textContent = 'שם: ' + state.name;
+    onChange();
+  });
+  fields.forEach(function (f) { grow(f.ta); });
+  updateCount();
+  window.addEventListener('resize', function () { fields.forEach(function (f) { grow(f.ta); }); });
+
+  $('copyBtn').addEventListener('click', copyAll);
+  $('printBtn').addEventListener('click', function () { window.print(); });
+  $('clearBtn').addEventListener('click', clearAll);
+})();
+</script>
+</body>
+</html>
