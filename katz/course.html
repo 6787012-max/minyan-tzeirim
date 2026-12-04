@@ -144,14 +144,27 @@ textarea{min-height:76px;resize:vertical}
     });
   }
 
+  function fmtStamp(s) {
+    if (!s) return '';
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return String(s);
+    try {
+      var he = d.toLocaleDateString('he-u-ca-hebrew', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'long', year: 'numeric' });
+      var ge = d.toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'numeric', year: 'numeric' });
+      var tm = d.toLocaleTimeString('he-IL', { timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit' });
+      return he + ' (' + ge + ') בשעה ' + tm;
+    } catch (e) { return String(s); }
+  }
+
   function renderHeader(c) {
-    $('updated').textContent = 'עודכן לאחרונה: ' + (c.updated || '');
+    $('updated').textContent = 'עודכן לאחרונה: ' + fmtStamp(c.updated);
     var b = $('booklet');
     b.textContent = '';
     if (c.booklet && c.booklet.full_url) {
       var a = el('a', 'linkbtn', 'לפתיחת החוברת המלאה');
       a.href = c.booklet.full_url; a.target = '_blank'; a.rel = 'noopener';
       b.appendChild(a);
+      if (c.booklet.modified) b.appendChild(el('p', 'muted', 'הקובץ עודכן בדרייב: ' + fmtStamp(c.booklet.modified)));
     } else {
       b.appendChild(el('p', 'soon', 'החוברת המלאה: בקרוב'));
     }
@@ -187,6 +200,7 @@ textarea{min-height:76px;resize:vertical}
     (list || []).forEach(function (v) {
       var blk = el('div', 'block');
       blk.appendChild(el('div', 'label', v.title));
+      if (v.modified) blk.appendChild(el('p', 'muted', 'הקובץ עודכן בדרייב: ' + fmtStamp(v.modified)));
       if (v.enabled && v.url) {
         var a = el('a', 'linkbtn', 'לצפייה בסרטון'); a.href = v.url; a.target = '_blank'; a.rel = 'noopener';
         blk.appendChild(a);
