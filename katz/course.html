@@ -52,7 +52,7 @@ textarea{min-height:76px;resize:vertical}
 </head>
 <body>
 <main>
-  <nav><a id="lnkHome" href="index.html">דף ראשי</a><a id="lnkRides" href="rides.html">נסיעות לצפת</a><a id="lnkBidul" href="bidul.html">דף הבידול</a></nav>
+  <nav><a id="lnkHome" href="index.html">דף ראשי</a><a id="lnkRides" href="rides.html">נסיעות לצפת</a><a id="lnkBidul" href="bidul.html">דף הבידול</a><a id="lnkKnots" href="knots.html">קשרים</a></nav>
   <div id="err" class="bad hidden"></div>
 
   <div id="app">
@@ -91,6 +91,7 @@ textarea{min-height:76px;resize:vertical}
   $('lnkHome').href = 'index.html' + q;
   $('lnkRides').href = 'rides.html' + q;
   $('lnkBidul').href = 'bidul.html' + q;
+  $('lnkKnots').href = 'knots.html' + q;
 
   var KINDS = { note: 'הערה', fix: 'הצעה לתיקון', add: 'הוספה או רעיון' };
   var comments = [];

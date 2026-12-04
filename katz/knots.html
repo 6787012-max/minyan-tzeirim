@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>קשרים</title>
+<style>
+:root{--bg:#f7f5f0;--fg:#1d1d1f;--card:#ffffff;--line:#d9d4c7;--accent:#1f5f8b;--muted:#5f6368;--soft:#e9f0f6;--warn:#7a4b00;--warnbg:#fff4df}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#15171a;--fg:#f2f2f2;--card:#1f2226;--line:#3a3f46;--accent:#7fb8e6;--muted:#b0b4ba;--soft:#22303c;--warn:#ffd28a;--warnbg:#3a2d12}}
+:root[data-theme="dark"]{--bg:#15171a;--fg:#f2f2f2;--card:#1f2226;--line:#3a3f46;--accent:#7fb8e6;--muted:#b0b4ba;--soft:#22303c;--warn:#ffd28a;--warnbg:#3a2d12}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:18px;line-height:1.6}
+main{max-width:720px;margin:0 auto;padding:14px 16px 56px}
+nav{font-size:16px;margin-bottom:6px}
+nav a{color:var(--accent);margin-left:12px}
+h1{font-size:28px;margin:6px 0 4px}
+h2{font-size:22px;margin:28px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+a{color:var(--accent)}
+.safety{background:var(--warnbg);color:var(--warn);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0 14px;font-size:17px}
+.muted{color:var(--muted);font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:20px;padding:7px 14px;font-size:16px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}
+canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;background:transparent}
+.ctrl{display:flex;gap:10px;justify-content:center;margin:12px 0}
+.ctrl button{font-size:17px;padding:9px 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;min-width:96px}
+.ctrl button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cap{min-height:70px;background:var(--soft);border-radius:10px;padding:10px 14px;font-size:18px}
+.info h3{font-size:20px;margin:18px 0 4px}
+.info p{margin:4px 0}
+.foot{font-size:15px;color:var(--muted);margin-top:24px;border-top:1px solid var(--line);padding-top:10px}
+.film{background:#f7f5f0}
+.filmstage{display:none}
+.film main{display:none}
+.film .filmstage{display:block;position:fixed;inset:0;background:#f7f5f0}
+.filmstage canvas{width:100vw;height:100vh;object-fit:contain;aspect-ratio:auto}
+</style>
+</head>
+<body>
+<main id="page">
+  <nav><a href="course.html">עמוד הקורס</a><a href="index.html">דף ראשי</a></nav>
+  <h1>קשרים</h1>
+  <div class="safety">העמוד הוא תזכורת למי שלמד את הקשרים בקורס. קשר שנושא אדם או משקל: רק כפי שנלמד, ואחרי בדיקה של מדריך מוסמך.</div>
+  <p class="muted">בוחרים קשר, ולוחצים "הבא". החבל נמשך צעד אחרי צעד, וליד כל מעבר מסומן אם הוא עובר מעל או מתחת. במעבר תחתון יש רווח.</p>
+
+  <div class="chips" id="chips" role="group" aria-label="בחירת קשר"></div>
+
+  <div class="stage"><canvas id="cv" width="1200" height="900" aria-label="ציור הקשר"></canvas></div>
+  <div class="ctrl">
+    <button id="btnPrev" type="button">הקודם</button>
+    <button id="btnPlay" type="button">נגן</button>
+    <button id="btnNext" type="button" class="primary">הבא</button>
+  </div>
+  <div class="cap" id="cap" aria-live="polite"></div>
+
+  <div class="info" id="info"></div>
+
+  <h2>בקרוב</h2>
+  <p>בקרוב: קשר מוט, קשר הצלה.</p>
+
+  <div class="foot">
+    <p>קשר א' מהמפגש: בבירור.</p>
+  </div>
+</main>
+<div class="filmstage" id="filmStage"><canvas id="fcv" width="1920" height="1080"></canvas></div>
+
+<script src="knots_geom.js"></script>
+<script>
+(function () {
+  'use strict';
+  var G = KnotGeom;
+  var isFilm = /(^|[?&])film=1(&|$)/.test(location.search);
+  // רק קשרים שעוברים את השער מופיעים
+  var list = G.DEFS.map(function (d) { return G.build(d); }).filter(function (K) { return K.ok; });
+
+  function $(id) { return document.getElementById(id); }
+
+  function inGap(gaps, s) {
+    for (var g = 0; g < gaps.length; g++) { if (s > gaps[g][0] && s < gaps[g][1]) { return true; } }
+    return false;
+  }
+
+  // קטעים נראים של כל חבל עד ההתקדמות cur (לפי אורך הציר), בלי המעברים התחתונים
+  function runsOf(po, cur) {
+    var runs = [], run = null, i;
+    for (i = 0; i < po.pts.length; i++) {
+      if (po.ax[i] <= cur + 1e-9 && !inGap(po.gaps, po.s[i])) {
+        if (!run) { run = []; runs.push(run); }
+        run.push(po.pts[i]);
+      } else {
+        run = null;
+      }
+    }
+    return runs;
+  }
+
+  // נקודת הקצה הנוכחית על הציר, והכיוון שלה (לחץ קטן)
+  function headOf(K, cur) {
+    var pts = K.axis.pts, ax = K.axis.ax, i = 0;
+    while (i < pts.length - 2 && ax[i + 1] <= cur) { i++; }
+    return { x: pts[i].x, y: pts[i].y, dx: pts[i + 1].x - pts[i].x, dy: pts[i + 1].y - pts[i].y };
+  }
+
+  function draw(ctx, W, H, K, cur, txt) {
+    ctx.clearRect(0, 0, W, H);
+    var bb = K.bbox, pad = Math.min(W, H) * 0.08;
+    var s = Math.min((W - 2 * pad) / (bb.maxX - bb.minX), (H - 2 * pad) / (bb.maxY - bb.minY));
+    var cx = (bb.minX + bb.maxX) / 2, cy = (bb.minY + bb.maxY) / 2;
+    function X(x) { return W / 2 + (x - cx) * s; }
+    function Y(y) { return H / 2 - (y - cy) * s; }
+    var rw = Math.max(6, K.WU * s);
+    var layers = [
+      { w: rw * 1.3, color: '#5a3112' },
+      { w: rw, color: null },
+      { w: Math.max(2, rw * 0.22), color: 'rgba(255,240,210,0.55)' }
+    ];
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    layers.forEach(function (ly) {
+      K.polys.forEach(function (po) {
+        ctx.lineWidth = ly.w;
+        ctx.strokeStyle = ly.color || po.color;
+        runsOf(po, cur).forEach(function (r) {
+          if (r.length < 2) { return; }
+          ctx.beginPath();
+          ctx.moveTo(X(r[0].x), Y(r[0].y));
+          for (var q = 1; q < r.length; q++) { ctx.lineTo(X(r[q].x), Y(r[q].y)); }
+          ctx.stroke();
+        });
+      });
+    });
+
+    // חץ קטן שמראה את כיוון הקצה בזמן ההנפשה
+    if (cur > 0 && cur < K.Stot - 1e-6) {
+      var h = headOf(K, cur), L = Math.hypot(h.dx, h.dy) || 1;
+      var ux = h.dx / L, uy = -h.dy / L, px = -uy, py = ux;
+      var tx = X(h.x) + ux * rw * 2.2, ty = Y(h.y) + uy * rw * 2.2;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(X(h.x) - ux * rw * 0.6 + px * rw * 1.1, Y(h.y) - uy * rw * 0.6 + py * rw * 1.1);
+      ctx.lineTo(X(h.x) - ux * rw * 0.6 - px * rw * 1.1, Y(h.y) - uy * rw * 0.6 - py * rw * 1.1);
+      ctx.closePath();
+      ctx.fillStyle = '#1f5f8b';
+      ctx.fill();
+    }
+
+    // סימון מעל/מתחת ליד כל חיתוך של הציר, אחרי שהחבל הגיע אליו
+    ctx.font = 'bold ' + Math.max(14, Math.round(W / 60)) + 'px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = txt;
+    K.AX.forEach(function (c) {
+      if (cur >= c.firstAx - 1e-9) {
+        ctx.fillText(c.firstOver ? 'מעל' : 'מתחת', X(c.x), Y(c.y) - rw * 1.8);
+      }
+    });
+  }
+
+  var TXT_PAGE = (getComputedStyle(document.documentElement).getPropertyValue('--fg') || '').trim() || '#1d1d1f';
+  var TXT_FILM = '#1d1d1f';
+
+  if (isFilm) {
+    document.documentElement.classList.add('film');
+    var fc = $('fcv'), ctxF = fc.getContext('2d');
+    var tl = G.timeline(list);
+    var end = tl[tl.length - 1].end;
+    var capDiv = document.createElement('div');
+    capDiv.style.cssText = 'position:fixed;left:0;right:0;bottom:0;text-align:center;font:bold 40px Arial,sans-serif;color:#1d1d1f;padding:18px;background:rgba(247,245,240,0.92)';
+    var titleDiv = document.createElement('div');
+    titleDiv.style.cssText = 'position:fixed;top:24px;left:0;right:0;text-align:center;font:bold 52px Arial,sans-serif;color:#1f5f8b';
+    $('filmStage').appendChild(capDiv);
+    $('filmStage').appendChild(titleDiv);
+    var t0 = performance.now();
+    (function frame(now) {
+      var sec = ((now - t0) / 1000) % end;
+      var st = G.stateAt(tl, sec);
+      var K = list.filter(function (k) { return k.id === st.item.id; })[0];
+      draw(ctxF, fc.width, fc.height, K, st.cur, TXT_FILM);
+      capDiv.textContent = st.mode === 'title' ? st.item.purpose : st.caption;
+      titleDiv.textContent = st.item.name;
+      requestAnimationFrame(frame);
+    })(performance.now());
+    return;
+  }
+
+  // ---- מצב רגיל: בחירת קשר וצעדים ----
+  var cv = $('cv'), ctx = cv.getContext('2d');
+  var chips = $('chips');
+  var curK = 0, idx = 0, animProg = 0, playing = false, timer = null;
+
+  list.forEach(function (K, i) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = K.name;
+    b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+    b.addEventListener('click', function () { select(i); });
+    chips.appendChild(b);
+  });
+
+  function sizeCanvas() {
+    var w = cv.clientWidth || 600, dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(w * 0.75 * dpr);
+  }
+
+  function targetOf(K, i) { return i <= 0 ? 0 : K.stages[i - 1].to; }
+  function capOf(K, i) { return i <= 0 ? K.name + '. ' + K.purpose : K.stages[i - 1].text; }
+
+  function render(prog) { sizeCanvas(); draw(ctx, cv.width, cv.height, list[curK], prog, TXT_PAGE); }
+
+  function animateTo(target, ms) {
+    var from = animProg, t1 = performance.now();
+    (function step(now) {
+      var u = Math.min(1, (now - t1) / (ms || 700));
+      animProg = from + (target - from) * G.ease(u);
+      render(animProg);
+      if (u < 1) { requestAnimationFrame(step); }
+    })(t1);
+  }
+
+  function go(i) {
+    var K = list[curK];
+    idx = Math.max(0, Math.min(K.stages.length, i));
+    $('cap').textContent = capOf(K, idx);
+    animateTo(targetOf(K, idx), 700);
+  }
+
+  function info(K) {
+    var box = $('info');
+    box.innerHTML = '';
+    var h = document.createElement('h3');
+    h.textContent = K.name;
+    var p = document.createElement('p');
+    p.textContent = K.purpose;
+    var t = document.createElement('p');
+    t.className = 'muted';
+    t.textContent = 'מספר חצאי הסיבוב בקשר: ' + K.n + '.';
+    box.appendChild(h); box.appendChild(p); box.appendChild(t);
+  }
+
+  function select(i) {
+    stopPlay();
+    curK = i; idx = 0; animProg = 0;
+    Array.prototype.forEach.call(chips.children, function (c, j) {
+      c.setAttribute('aria-pressed', j === i ? 'true' : 'false');
+    });
+    info(list[curK]);
+    $('cap').textContent = capOf(list[curK], 0);
+    render(0);
+  }
+
+  function stopPlay() {
+    playing = false;
+    $('btnPlay').textContent = 'נגן';
+    if (timer) { clearInterval(timer); timer = null; }
+  }
+
+  $('btnNext').addEventListener('click', function () {
+    stopPlay();
+    go(idx >= list[curK].stages.length ? 0 : idx + 1);
+  });
+  $('btnPrev').addEventListener('click', function () { stopPlay(); go(idx - 1); });
+  $('btnPlay').addEventListener('click', function () {
+    if (playing) { stopPlay(); return; }
+    playing = true;
+    $('btnPlay').textContent = 'עצור';
+    if (idx >= list[curK].stages.length) { go(0); }
+    timer = setInterval(function () {
+      if (idx >= list[curK].stages.length) { stopPlay(); return; }
+      go(idx + 1);
+    }, 3200);
+  });
+  window.addEventListener('resize', function () { render(animProg); });
+
+  select(0);
+})();
+</script>
+</body>
+</html>
