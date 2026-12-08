@@ -163,15 +163,20 @@ textarea{min-height:76px;resize:vertical}
     var b = $('booklet');
     b.textContent = '';
     if (c.booklet && c.booklet.full_url) {
-      var a = el('a', 'linkbtn', 'לפתיחת החוברת המלאה');
+      var a = el('a', 'linkbtn', 'החוברת המלאה (A4)');
       a.href = c.booklet.full_url; a.target = '_blank'; a.rel = 'noopener';
       b.appendChild(a);
       if (c.booklet.modified) b.appendChild(el('p', 'muted', 'הקובץ עודכן בדרייב: ' + fmtStamp(c.booklet.modified)));
     } else {
       b.appendChild(el('p', 'soon', 'החוברת המלאה: בקרוב'));
     }
+    if (c.booklet && c.booklet.a5_url) {
+      var a5 = el('a', 'linkbtn', 'להדפסה (A5)');
+      a5.href = c.booklet.a5_url; a5.target = '_blank'; a5.rel = 'noopener';
+      b.appendChild(a5);
+    }
     if (c.booklet && c.booklet.short_url) {
-      var s = el('a', 'linkbtn', 'לפתיחת החוברת המקוצרת');
+      var s = el('a', 'linkbtn', 'החוברת הקצרה');
       s.href = c.booklet.short_url; s.target = '_blank'; s.rel = 'noopener';
       b.appendChild(s);
     } else {
