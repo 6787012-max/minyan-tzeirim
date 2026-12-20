@@ -1,10 +1,16 @@
 {
-  "updated": "2026-12-08T20:30+02:00",
+  "updated": "2026-12-20T22:40:00+02:00",
   "booklet": {
     "full_url": "https://drive.google.com/file/d/1Nv6kN5vdwC-mGrazEJbGgiqNqp-C9B3i/view",
     "short_url": "https://drive.google.com/file/d/1RdlI5EuAO4LBEiCuHcCVLkbbZxl_jPTT/view",
     "a5_url": "https://drive.google.com/file/d/1KRbJm-lEL5C1BAD4zCVfLNmjYCsi5W_w/view",
-    "modified": "2026-12-08T11:05:43.259Z"
+    "modified": "2026-12-08T11:05:43.259Z",
+    "group_m7": {
+      "url": "https://drive.google.com/file/d/18yHiq7Q_fo9qVVjEvcVSPRTf9w-K-C_-/view",
+      "title": "חוברת הקבוצה: מפגש 7",
+      "note": "סיכום מפגש 7 בהרחבה, עמוד אחד לכל מפגש קודם, וטבלה של כל המשחקים.",
+      "modified": "2026-12-20T22:00:00+02:00"
+    }
   },
   "videos": [
     {
@@ -934,7 +940,7 @@
       "n": 7,
       "title": "מפגש 7",
       "partial": true,
-      "note": "הסיכום בהכנה.",
+      "note": "הסיכום המלא בחוברת הקבוצה: מפגש 7 (בראש הדף).",
       "steps": [],
       "games": []
     }

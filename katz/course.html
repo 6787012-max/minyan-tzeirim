@@ -162,6 +162,12 @@ textarea{min-height:76px;resize:vertical}
     $('updated').textContent = 'עודכן לאחרונה: ' + fmtStamp(c.updated);
     var b = $('booklet');
     b.textContent = '';
+    if (c.booklet && c.booklet.group_m7 && c.booklet.group_m7.url) {
+      var g = el('a', 'linkbtn', c.booklet.group_m7.title || 'חוברת הקבוצה: מפגש 7');
+      g.href = c.booklet.group_m7.url; g.target = '_blank'; g.rel = 'noopener';
+      b.appendChild(g);
+      if (c.booklet.group_m7.note) b.appendChild(el('p', 'muted', c.booklet.group_m7.note));
+    }
     if (c.booklet && c.booklet.full_url) {
       var a = el('a', 'linkbtn', 'החוברת המלאה (A4)');
       a.href = c.booklet.full_url; a.target = '_blank'; a.rel = 'noopener';
