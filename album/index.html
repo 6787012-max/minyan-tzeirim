@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>עורך האלבום</title>
+<link rel="stylesheet" href="album.css?v=49f6ffcb">
+</head>
+<body>
+<div id="boot" class="screen"><p>טוענת את האלבום…</p></div>
+<div id="gate" class="screen" hidden>
+  <div class="gate-box">
+    <h1>עורך האלבום</h1>
+    <p>הקישור לא מלא. פתחי שוב את הקישור שקיבלת.</p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header class="topbar">
+    <div class="brand">
+      <h1 class="brand-title">עורך האלבום</h1>
+      <span id="saveState" class="save-state" role="status" aria-live="polite"></span>
+    </div>
+    <div class="tools">
+      <button id="undoBtn" type="button" class="tool" aria-label="ביטול פעולה" title="ביטול (Ctrl+Z)"></button>
+      <button id="redoBtn" type="button" class="tool" aria-label="בצע שוב" title="בצע שוב (Ctrl+Y)"></button>
+      <button id="versionsBtn" type="button" class="tool-text">גרסאות</button>
+      <button id="bookBtn" type="button" class="tool-text">דפדוף מלא</button>
+      <button id="helpBtn" type="button" class="tool-text" aria-label="הדרכה">?</button>
+    </div>
+    <span id="pill" class="pill" hidden></span>
+    <button id="doneBtn" type="button" class="primary">סיימתי, שלחי לי אלבום מוכן</button>
+  </header>
+
+  <div id="notice" class="notice" hidden role="status">
+    <span id="noticeText"></span>
+    <span id="noticeActions" class="notice-actions"></span>
+  </div>
+
+  <div class="workspace">
+    <aside class="panel">
+      <nav class="tabs" role="tablist" aria-label="חלונות העריכה">
+        <button type="button" role="tab" data-tab="pics" aria-selected="true" aria-controls="secPics">תמונות</button>
+        <button type="button" role="tab" data-tab="design" aria-selected="false" aria-controls="secDesign">עיצוב</button>
+        <button type="button" role="tab" data-tab="chat" aria-selected="false" aria-controls="secChat">צ'אט <span id="chatBadge" class="badge" hidden></span></button>
+      </nav>
+
+      <section id="secPics" class="tabpane" role="tabpanel">
+        <div class="row between">
+          <label class="check"><input type="checkbox" id="onlyFree"> רק תמונות שלא באלבום</label>
+          <span id="freeCount" class="muted small"></span>
+        </div>
+        <p class="muted small">לחצי על תמונה לאפשרויות. אפשר גם לגרור תמונה אל הכפולה.</p>
+        <div id="tray" class="tray"></div>
+      </section>
+
+      <section id="secDesign" class="tabpane" role="tabpanel" hidden>
+        <div id="designBox"></div>
+      </section>
+
+      <section id="secChat" class="tabpane chat" role="tabpanel" hidden>
+        <div id="chatMsgs" class="msgs" aria-live="polite"></div>
+        <p id="chatStatus" class="chat-status" hidden></p>
+        <div class="composer">
+          <button id="scopeBtn" type="button" class="chip-btn" aria-pressed="false"></button>
+          <div id="quick" class="row wrap"></div>
+          <label class="lbl"><span>מה לשנות באלבום?</span>
+            <textarea id="chatInput" rows="3" placeholder="כתבי כאן מה לשנות"></textarea>
+          </label>
+          <button id="sendChat" type="button" class="primary wide">שליחה</button>
+        </div>
+      </section>
+    </aside>
+
+    <main class="editor">
+      <div class="spread-nav">
+        <button id="prevSpread" type="button" class="tool" aria-label="הכפולה הקודמת"></button>
+        <span id="spreadLabel" class="spread-label"></span>
+        <button id="nextSpread" type="button" class="tool" aria-label="הכפולה הבאה"></button>
+      </div>
+      <div id="stageWrap" class="stage-wrap">
+        <div id="stage" class="stage" aria-label="הכפולה שעורכים כרגע"></div>
+        <div id="floatHost" class="float-host"></div>
+      </div>
+      <p id="stageHint" class="stage-hint" aria-live="polite"></p>
+      <p class="muted small strip-head">כל הכפולות. גררי כפולה כדי לשנות את הסדר.</p>
+      <div id="strip" class="strip"></div>
+      <div class="row wrap strip-tools">
+        <button id="addSpread" type="button" class="btn-small">הוספת כפולה ריקה</button>
+        <button id="removeSpread" type="button" class="btn-small">הסרת הכפולה הנוכחית</button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle"></h2>
+      <button id="modalClose" type="button" class="tool" aria-label="סגירה"></button>
+    </div>
+    <div id="modalBody"></div>
+    <div id="modalFoot" class="modal-foot"></div>
+  </div>
+</div>
+
+<div id="book" class="book" hidden role="dialog" aria-modal="true" aria-label="דפדוף באלבום">
+  <div class="book-top">
+    <span id="bookLabel" class="spread-label"></span>
+    <button id="bookClose" type="button" class="btn-small"></button>
+  </div>
+  <div class="book-body">
+    <button id="bookPrev" type="button" class="tool" aria-label="הכפולה הקודמת"></button>
+    <div id="bookStage" class="stage book-stage"></div>
+    <button id="bookNext" type="button" class="tool" aria-label="הכפולה הבאה"></button>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="album.js?v=49f6ffcb"></script>
+</body>
+</html>
