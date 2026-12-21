@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>עורך האלבום</title>
-<link rel="stylesheet" href="album.css?v=49f6ffcb">
+<link rel="stylesheet" href="album.css?v=ca2e0ee3">
 </head>
 <body>
 <div id="boot" class="screen"><p>טוענת את האלבום…</p></div>
@@ -14,6 +14,16 @@
   <div class="gate-box">
     <h1>עורך האלבום</h1>
     <p>הקישור לא מלא. פתחי שוב את הקישור שקיבלת.</p>
+  </div>
+</div>
+
+<div id="pack" class="pack" hidden role="dialog" aria-modal="true" aria-labelledby="packTitle">
+  <div class="pack-box">
+    <h2 id="packTitle">בחרי את קובץ התמונות</h2>
+    <p>התמונות נשארות במכשיר שלך ולא עולות לאינטרנט. בוחרים את הקובץ פעם אחת, והדפדפן הזה זוכר אותו.</p>
+    <button id="packBtn" type="button" class="primary wide">בחירת הקובץ</button>
+    <input id="packFile" type="file" hidden aria-label="קובץ התמונות">
+    <p id="packNote" class="muted small" role="status" aria-live="polite"></p>
   </div>
 </div>
 
@@ -119,6 +129,6 @@
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="album.js?v=49f6ffcb"></script>
+<script src="album.js?v=ca2e0ee3"></script>
 </body>
 </html>

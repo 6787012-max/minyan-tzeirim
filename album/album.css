@@ -228,3 +228,9 @@ textarea{resize:vertical;min-height:70px}
 @media (prefers-reduced-motion:reduce){
   *{transition:none !important;animation:none !important}
 }
+
+.pack{position:fixed;inset:0;background:rgba(25,25,25,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:60}
+.pack[hidden]{display:none}
+.pack-box{background:#fff;border-radius:16px;padding:28px 24px;max-width:420px;width:100%}
+.pack-box h2{margin:0 0 8px;font-size:1.4rem}
+.pack-box p{margin:0 0 16px;line-height:1.5}

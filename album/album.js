@@ -566,7 +566,7 @@ let DBP=null;
 function idb(){
   if(!DBP)DBP=new Promise((res,rej)=>{
     if(!window.indexedDB)return rej(new Error('no idb'));
-    const r=indexedDB.open('album-cache',1);
+    const r=indexedDB.open('album-local',1);
     r.onupgradeneeded=()=>r.result.createObjectStore('pics');
     r.onsuccess=()=>res(r.result);
     r.onerror=()=>rej(r.error);
@@ -582,9 +582,6 @@ async function idbGet(key){
       q.onerror=()=>rej(q.error);
     });
   }catch(e){return null;}
-}
-function idbPut(key,val){
-  idb().then(d=>{d.transaction('pics','readwrite').objectStore('pics').put(val,key);}).catch(()=>{});
 }
 function b64Url(b64){
   const bin=atob(b64);
@@ -603,25 +600,43 @@ async function ensurePics(names){
   const missing=[];
   const got=await Promise.all(want.map(async n=>({n:n,b:await idbGet(n+'|'+TAGS[n])})));
   got.forEach(x=>{if(x.b)setImg(x.n,x.b);else missing.push(x.n);});
-  const chunks=[];
-  for(let k=0;k<missing.length;k+=6)chunks.push(missing.slice(k,k+6));
-  const worker=async()=>{
-    while(chunks.length){
-      const ch=chunks.shift();
-      ch.forEach(n=>PENDING.add(n));
-      try{
-        const r=await api('pic',{names:ch});
-        ch.forEach(n=>{
-          if(r&&r[n]){setImg(n,r[n]);idbPut(n+'|'+TAGS[n],r[n]);}
-        });
-      }catch(e){
-        if(S.gate)return;
-      }finally{
-        ch.forEach(n=>PENDING.delete(n));
-      }
-    }
-  };
-  await Promise.all([worker(),worker()]);
+  if(missing.length&&!S.packAsked)askPack('חלק מהתמונות לא נמצאו במכשיר. בחרי שוב את קובץ התמונות.');
+}
+/* התמונות נקראות רק מקובץ שנמצא במכשיר, ונשמרות בדפדפן הזה. הן לא עוברות ברשת. */
+function askPack(msg){
+  S.packAsked=true;
+  $('#packNote').textContent=msg||'';
+  $('#pack').hidden=false;
+}
+async function readPack(file){
+  const note=$('#packNote'),btn=$('#packBtn');
+  note.textContent='טוענת את התמונות…';btn.disabled=true;
+  try{
+    const j=JSON.parse(await file.text());
+    const names=Object.keys(j.pics||{}).filter(n=>/^([pt]\d\d|b\d\d-(left|right))$/.test(n)&&typeof j.pics[n]==='string');
+    if(j.kind!=='album-pics'||!names.length)throw new Error('format');
+    const tag=String(j.tag||'1'),idx={};
+    names.forEach(n=>{idx[n]=tag;});
+    try{
+      const d=await idb();
+      await new Promise((res,rej)=>{
+        const t=d.transaction('pics','readwrite'),o=t.objectStore('pics');
+        o.clear();names.forEach(n=>o.put(j.pics[n],n+'|'+tag));o.put(idx,'pack-index');
+        t.oncomplete=res;t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error);
+      });
+      if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+    }catch(e){toast('הדפדפן לא שומר את התמונות. בפעם הבאה צריך לבחור שוב את הקובץ.');}
+    IMG.forEach(u=>URL.revokeObjectURL(u));IMG.clear();
+    Object.keys(TAGS).forEach(n=>delete TAGS[n]);Object.assign(TAGS,idx);
+    names.forEach(n=>setImg(n,j.pics[n]));
+    $('#pack').hidden=true;S.packAsked=false;repaint();maybeIntro();
+  }catch(e){
+    note.textContent='זה לא קובץ התמונות של האלבום. בחרי את הקובץ שקיבלת.';
+  }
+  btn.disabled=false;
+}
+function maybeIntro(){
+  try{if(!localStorage.getItem('album-intro-done'))openIntro();}catch(e){}
 }
 function imgFor(id){return IMG.get('p'+pad2(id))||IMG.get('t'+pad2(id))||'';}
 function thumbFor(id){return IMG.get('t'+pad2(id))||IMG.get('p'+pad2(id))||'';}
@@ -639,10 +654,10 @@ function repaint(){
   });
 }
 async function loadImages(){
-  try{
-    const idx=await api('index',{});
-    Object.assign(TAGS,idx||{});
-  }catch(e){return;}
+  const idx=await idbGet('pack-index');
+  if(!idx){askPack('');return;}
+  Object.assign(TAGS,idx);
+  maybeIntro();
   const L=S.layout;
   const cur=geometry(L,S.spread);
   const first=cur?[cur.bg]:[];
@@ -1520,6 +1535,9 @@ function buildStatic(){
 async function boot(){
   buildStatic();
   bindEvents();
+  try{indexedDB.deleteDatabase('album-cache');}catch(e){}
+  $('#packBtn').addEventListener('click',()=>$('#packFile').click());
+  $('#packFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)readPack(f);});
   if(!getKey()){showGate();return;}
   let st;
   try{
@@ -1554,6 +1572,5 @@ async function boot(){
   if(S.dirty){notice('שחזרתי שינויים שלא נשמרו. הם יישמרו עכשיו.',[]);flush();}
   loadImages();
   poll();
-  try{if(!localStorage.getItem('album-intro-done'))openIntro();}catch(e){}
 }
 document.addEventListener('DOMContentLoaded',boot);
