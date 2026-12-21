@@ -680,7 +680,7 @@ function setPos(node,cx,cy,w,h){
 function frameEl(f,k,sel,warn){
   const bx=frameBox(f);
   const node=el('div',{class:'item'+(sel?' sel':'')+(warn?' warn':''),'data-kind':'frame','data-k':k,style:{'--b':f.b}},
-    el('img',{src:imgFor(f.id)||undefined,alt:'תמונה '+(f.id+1),draggable:'false'}));
+    imgFor(f.id)?el('img',{src:imgFor(f.id),alt:'תמונה '+(f.id+1),draggable:'false'}):el('span'));
   setPos(node,f.cx,f.cy,bx.w,bx.h);
   return node;
 }
