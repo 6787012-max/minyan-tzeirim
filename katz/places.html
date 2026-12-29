@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;700&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>מקומות להפעלות</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<style>
+:root{--bg:#f7f5f0;--fg:#1d1d1f;--card:#ffffff;--line:#d9d4c7;--accent:#1f5f8b;--ok:#2e7d32;--warn:#8a5a00;--err:#b3261e;--muted:#5f6368;--soft:#e9f0f6;--good:#e3f1e5;--goodfg:#1e5b24;--mid:#fbeccf;--midfg:#7a4a00;--bad:#f6e1df;--badfg:#8c1d18;--unk:#eeeeee;--unkfg:#444}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#15171a;--fg:#f2f2f2;--card:#1f2226;--line:#3a3f46;--accent:#7fb8e6;--ok:#7bd88f;--warn:#f0c674;--err:#ff8a80;--muted:#b0b4ba;--soft:#22303c;--good:#20382a;--goodfg:#b8f0c4;--mid:#3d3320;--midfg:#f5d58a;--bad:#3d2321;--badfg:#ffb4ac;--unk:#2c3036;--unkfg:#d0d4da}}
+*{box-sizing:border-box}
+html,body{max-width:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Assistant","Segoe UI",Arial,sans-serif;font-size:18px;line-height:1.55;overflow-wrap:anywhere}
+main{max-width:720px;margin:0 auto;padding:14px 16px 56px}
+nav{font-size:16px;margin-bottom:6px}
+nav a{color:var(--accent)}
+h1{font-size:28px;margin:6px 0 8px}
+h2{font-size:21px;margin:26px 0 10px}
+h3{font-size:20px;margin:6px 0 4px}
+h4{font-size:16px;margin:10px 0 4px;color:var(--muted)}
+p{margin:8px 0}
+.lead{color:var(--muted)}
+.note{font-size:16px;color:var(--muted)}
+a{color:var(--accent)}
+input,select,textarea{width:100%;max-width:100%;font:inherit;font-size:18px;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg)}
+textarea{min-height:84px;resize:vertical}
+label{display:block;margin:12px 0 4px;font-weight:600}
+.filters{display:grid;grid-template-columns:1fr;gap:4px 12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:12px 0}
+@media (min-width:600px){.filters{grid-template-columns:1fr 1fr}}
+.filters .wide{grid-column:1/-1}
+.filters label{font-size:15px;margin:8px 0 2px}
+.btn{min-height:48px;padding:10px 18px;font:inherit;font-size:17px;font-weight:700;border-radius:12px;border:2px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;max-width:100%}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:default}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+#resultMsg{font-weight:700;margin:10px 0 4px;min-height:24px}
+.map-wrap{margin:12px 0}
+#map{width:100%;height:300px;border-radius:16px;border:1px solid var(--line);background:var(--soft)}
+#mapFallback{border:1px dashed var(--line);border-radius:16px;padding:12px 14px;background:var(--card)}
+#mapFallback ul{padding-inline-start:18px;margin:6px 0}
+#mapFallback li{margin:4px 0}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 0}
+.pcard-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.shade-badge{font-size:16px;font-weight:700;padding:5px 12px;border-radius:999px;border:2px solid transparent}
+.shade-yes{background:var(--good);color:var(--goodfg);border-color:var(--goodfg)}
+.shade-part{background:var(--mid);color:var(--midfg);border-color:var(--midfg)}
+.shade-no{background:var(--bad);color:var(--badfg);border-color:var(--badfg)}
+.shade-unk{background:var(--unk);color:var(--unkfg);border:2px dashed var(--unkfg)}
+.type-badge{font-size:14px;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--fg)}
+.pmeta{color:var(--muted);margin:4px 0}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{font-size:14px;padding:2px 9px;border-radius:999px;background:var(--unk);color:var(--unkfg)}
+.chip.yes{background:var(--good);color:var(--goodfg)}
+.chip.no{background:var(--bad);color:var(--badfg)}
+.psum{margin:6px 0}
+.pdetails{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.pdetails[hidden]{display:none}
+.pfields{margin:0}
+.prow{border-bottom:1px solid var(--line);padding:8px 0}
+.prow dt{font-weight:700}
+.prow dd{margin:2px 0 0 0}
+.pval{font-weight:600}
+.ptext,.psrc,.pline{color:var(--fg);margin:2px 0}
+.pdate{color:var(--muted);font-size:15px;margin-inline-start:8px}
+.src{display:inline-block;font-size:14px;padding:2px 9px;border-radius:999px;margin-inline-end:8px}
+.src-place{background:var(--good);color:var(--goodfg)}
+.src-official{background:var(--soft);color:var(--fg)}
+.src-other{background:var(--mid);color:var(--midfg)}
+.src-unknown{background:var(--unk);color:var(--unkfg);border:1px dashed var(--unkfg)}
+.pblock{margin-top:10px}
+.prow1{margin:2px 0}
+.pmaplink{display:inline-block;margin-top:8px}
+.pfig{margin:10px 0}
+.pfig img{max-width:100%;height:auto;border-radius:12px;display:block}
+.add{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:24px}
+.add summary{font-size:20px;font-weight:700;cursor:pointer;color:var(--accent)}
+.grid2{display:grid;grid-template-columns:1fr;gap:0 12px}
+@media (min-width:600px){.grid2{grid-template-columns:1fr 1fr}}
+#submitMsg{min-height:24px;font-weight:700;margin:10px 0}
+#submitMsg.ok{color:var(--ok)}
+#submitMsg.err{color:var(--err)}
+.errlist{margin:0;padding-inline-start:18px;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.hidden{display:none !important}
+.more-filters{grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px}
+.more-filters summary{font-weight:700;color:var(--accent);cursor:pointer;min-height:44px;display:flex;align-items:center}
+.filters-inner{display:grid;grid-template-columns:1fr;gap:4px 12px}
+@media (min-width:600px){.filters-inner{grid-template-columns:1fr 1fr}}
+.filters-inner .wide{grid-column:1/-1}
+.map-box{margin:12px 0}
+.map-box summary{font-weight:700;color:var(--accent);cursor:pointer;min-height:44px;display:flex;align-items:center}
+.status-closed{font-size:15px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--bad);color:var(--badfg);border:2px solid var(--badfg)}
+.status-part{font-size:15px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--mid);color:var(--midfg);border:2px solid var(--midfg)}
+.pactions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.btn.small{min-height:44px;padding:8px 14px;font-size:16px;text-decoration:none;display:inline-flex;align-items:center}
+.pmissing{margin:8px 0}
+#shareLink{direction:ltr;font-size:15px}
+.closedbox{margin:12px 0}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<main>
+  <nav><a id="back" href="index.html">חזרה לדף הראשי</a></nav>
+  <h1>מקומות להפעלות</h1>
+  <p class="lead">מקומות להפעלות ODT לקבוצות. ליד כל נתון כתוב מאיפה הוא. לפני שסוגרים, מתקשרים למקום ומוודאים.</p>
+  <div class="legend note">
+    <span class="src src-place">אומת מול המקום</span>
+    <span class="src src-official">מאתר רשמי</span>
+    <span class="src src-other">ממקור אחר</span>
+    <span class="src src-unknown">לא ידוע</span>
+  </div>
+  <p class="note" id="generated"></p>
+
+  <section class="filters" aria-label="סינון">
+    <div><label for="fRegion">אזור</label><select id="fRegion"></select></div>
+    <div><label for="fGroup">גודל קבוצה</label><select id="fGroup"></select></div>
+    <div><label for="fShade">צל</label><select id="fShade"></select></div>
+    <details class="more-filters wide" id="moreFilters">
+      <summary>עוד סינונים</summary>
+      <div class="filters-inner">
+        <div><label for="fType">סוג מקום</label><select id="fType"></select></div>
+        <div><label for="fWater">מים</label><select id="fWater"></select></div>
+        <div><label for="fToilets">שירותים</label><select id="fToilets"></select></div>
+        <div><label for="fPrice">מחיר</label><select id="fPrice"></select></div>
+        <div class="wide"><label for="fQ">חיפוש חופשי</label><input id="fQ" type="search" placeholder="שם, יישוב, מילה"></div>
+      </div>
+    </details>
+    <div class="wide btnrow">
+      <button class="btn ghost" id="fReset" type="button">איפוס הסינון</button>
+      <button class="btn ghost" id="shareBtn" type="button">שיתוף הסינון</button>
+    </div>
+    <div class="wide">
+      <input id="shareLink" type="text" readonly hidden aria-label="קישור לסינון הנוכחי">
+      <p class="note" id="shareMsg"></p>
+    </div>
+  </section>
+
+  <p id="resultMsg" role="status" aria-live="polite"></p>
+
+  <details class="map-box" id="mapBox">
+    <summary>הצגת מפה</summary>
+    <div class="map-wrap">
+      <div id="map" role="region" aria-label="מפה של המקומות"></div>
+      <div id="mapFallback" hidden>
+        <p id="mapNote"></p>
+        <ul id="mapList"></ul>
+      </div>
+    </div>
+  </details>
+
+  <section id="plist" aria-label="רשימת מקומות"></section>
+  <p class="closedbox"><button class="btn ghost" id="showClosed" type="button" hidden></button></p>
+
+  <details class="add" id="addPlace" hidden style="display:none">
+    <summary>להוסיף מקום</summary>
+    <p class="note">המקום שתוסיפו יופיע באתר רק אחרי שיוסף יאשר אותו. בלי אנשים בתמונות, ורק תמונה שצילמתם בעצמכם או שמותר לפרסם.</p>
+    <div class="grid2">
+      <div><label for="pName">שם המקום</label><input id="pName" maxlength="80"></div>
+      <div><label for="pRegion">אזור</label><select id="pRegion"><option value="">בחרו</option></select></div>
+      <div><label for="pType">סוג מקום</label><select id="pType"><option value="">בחרו</option></select></div>
+      <div><label for="pTown">יישוב או מקום קרוב</label><input id="pTown" maxlength="40"></div>
+    </div>
+    <label for="pSummary">תיאור קצר (משפט או שניים, רק עובדות)</label>
+    <textarea id="pSummary" maxlength="400"></textarea>
+    <div class="grid2">
+      <div><label for="pPhone">טלפון עסקי שפורסם (לא חובה)</label><input id="pPhone" maxlength="20" inputmode="tel"></div>
+      <div><label for="pEmail">מייל עסקי שפורסם (לא חובה)</label><input id="pEmail" maxlength="120" inputmode="email"></div>
+      <div><label for="pWebsite">אתר (לא חובה, מתחיל ב-https)</label><input id="pWebsite" maxlength="200"></div>
+      <div><label for="pMap">קישור למפה (לא חובה, מתחיל ב-https)</label><input id="pMap" maxlength="300"></div>
+      <div><label for="pLat">קו רוחב (לא חובה)</label><input id="pLat" maxlength="12" inputmode="decimal"></div>
+      <div><label for="pLng">קו אורך (לא חובה)</label><input id="pLng" maxlength="12" inputmode="decimal"></div>
+    </div>
+    <h4>לאיזה גודל קבוצה זה מתאים</h4>
+    <div class="grid2">
+      <div><label for="pG30">עד 30</label><select id="pG30"><option value="unknown">לא יודעים</option><option value="yes">מתאים</option><option value="no">לא מתאים</option></select></div>
+      <div><label for="pG100">עד 100</label><select id="pG100"><option value="unknown">לא יודעים</option><option value="yes">מתאים</option><option value="no">לא מתאים</option></select></div>
+      <div><label for="pG200">עד 200</label><select id="pG200"><option value="unknown">לא יודעים</option><option value="yes">מתאים</option><option value="no">לא מתאים</option></select></div>
+      <div><label for="pG300">עד 300</label><select id="pG300"><option value="unknown">לא יודעים</option><option value="yes">מתאים</option><option value="no">לא מתאים</option></select></div>
+    </div>
+    <h4>מה יש במקום</h4>
+    <div class="grid2">
+      <div><label for="pShade">צל</label><select id="pShade"><option value="unknown">לא יודעים</option><option value="yes">יש צל</option><option value="partial">צל חלקי</option><option value="no">אין צל</option></select></div>
+      <div><label for="pWater">מים</label><select id="pWater"><option value="unknown">לא יודעים</option><option value="yes">יש</option><option value="partial">חלקי</option><option value="no">אין</option></select></div>
+      <div><label for="pToilets">שירותים</label><select id="pToilets"><option value="unknown">לא יודעים</option><option value="yes">יש</option><option value="partial">חלקי</option><option value="no">אין</option></select></div>
+      <div><label for="pPrice">מחיר</label><select id="pPrice"><option value="unknown">לא יודעים</option><option value="no">חינם</option><option value="partial">בתשלום בחלקו</option><option value="yes">בתשלום</option></select></div>
+    </div>
+    <label for="pNote">הערה (לא חובה)</label>
+    <textarea id="pNote" maxlength="500"></textarea>
+    <div class="grid2">
+      <div><label for="pSubmitter">שם שלכם (לא חובה)</label><input id="pSubmitter" maxlength="40"></div>
+    </div>
+    <label for="pPhotos">עד 3 תמונות (לא חובה)</label>
+    <input id="pPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+    <p class="note" id="pPhotoMsg">התמונות מוקטנות בדפדפן, והפרטים של המיקום בתמונה נמחקים. בלי אנשים בתמונות.</p>
+    <label class="note" style="display:flex;gap:8px;align-items:flex-start;font-weight:400">
+      <input id="pConsent" type="checkbox" style="width:auto;margin-top:6px">
+      <span>אני מאשר: אין אנשים בתמונות, והתמונות צולמו על ידי או שמותר לפרסם אותן.</span>
+    </label>
+    <div class="btnrow"><button class="btn" id="submitPlace" type="button">שליחה לאישור</button></div>
+    <div id="submitMsg" role="status" aria-live="polite"></div>
+  </details>
+</main>
+
+<script id="inline-data" type="application/json"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="places-logic.js"></script>
+<script src="places-app.js"></script>
+</body>
+</html>
