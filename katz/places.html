@@ -1,118 +1,181 @@
 <!doctype html>
 <html lang="he" dir="rtl">
 <head>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;700&display=swap" rel="stylesheet">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>מקומות להפעלות</title>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
-:root{--bg:#f7f5f0;--fg:#1d1d1f;--card:#ffffff;--line:#d9d4c7;--accent:#1f5f8b;--ok:#2e7d32;--warn:#8a5a00;--err:#b3261e;--muted:#5f6368;--soft:#e9f0f6;--good:#e3f1e5;--goodfg:#1e5b24;--mid:#fbeccf;--midfg:#7a4a00;--bad:#f6e1df;--badfg:#8c1d18;--unk:#eeeeee;--unkfg:#444}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#15171a;--fg:#f2f2f2;--card:#1f2226;--line:#3a3f46;--accent:#7fb8e6;--ok:#7bd88f;--warn:#f0c674;--err:#ff8a80;--muted:#b0b4ba;--soft:#22303c;--good:#20382a;--goodfg:#b8f0c4;--mid:#3d3320;--midfg:#f5d58a;--bad:#3d2321;--badfg:#ffb4ac;--unk:#2c3036;--unkfg:#d0d4da}}
+:root{--bg:#f5f2ea;--paper:#fffdf8;--ink:#1f2a1b;--muted:#4f5a48;--line:#d8d2c0;--leaf:#2f5f2c;--leaf-2:#5d8a46;--sun:#c98a1b;--sky:#24617f;--clay:#9a4a25;--good-bg:#dcefd2;--good-fg:#244f1f;--mid-bg:#fbeec2;--mid-fg:#6b4a00;--bad-bg:#f6dcd3;--bad-fg:#7f2a1a;--unk-bg:#ebebe6;--unk-fg:#3d3d38;--soft:#e6eee0;--accent:#2f5f2c;--err:#a12a1c;--ok:#2f5f2c}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#131a12;--paper:#1c251a;--ink:#eef3e8;--muted:#c4cdbb;--line:#3c4a37;--leaf:#a6d594;--leaf-2:#8dbf72;--sun:#f0c060;--sky:#8cc7e6;--clay:#f0a87f;--good-bg:#24402a;--good-fg:#c9f0bd;--mid-bg:#40341a;--mid-fg:#f7dd98;--bad-bg:#42221b;--bad-fg:#ffc7b8;--unk-bg:#2b2e28;--unk-fg:#dadbd2;--soft:#253222;--accent:#a6d594;--err:#ffb4a6;--ok:#a6d594}}
 *{box-sizing:border-box}
-html,body{max-width:100%}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:"Assistant","Segoe UI",Arial,sans-serif;font-size:18px;line-height:1.55;overflow-wrap:anywhere}
-main{max-width:720px;margin:0 auto;padding:14px 16px 56px}
-nav{font-size:16px;margin-bottom:6px}
-nav a{color:var(--accent)}
-h1{font-size:28px;margin:6px 0 8px}
-h2{font-size:21px;margin:26px 0 10px}
-h3{font-size:20px;margin:6px 0 4px}
-h4{font-size:16px;margin:10px 0 4px;color:var(--muted)}
-p{margin:8px 0}
-.lead{color:var(--muted)}
-.note{font-size:16px;color:var(--muted)}
+html,body{max-width:100%;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Assistant","Segoe UI",Arial,sans-serif;font-size:18px;line-height:1.6;overflow-wrap:anywhere}
+main{max-width:760px;margin:0 auto;padding:0 16px 96px}
 a{color:var(--accent)}
-input,select,textarea{width:100%;max-width:100%;font:inherit;font-size:18px;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg)}
+h1{font-size:30px;line-height:1.25;margin:4px 0 8px;color:#fff}
+h2{font-size:22px;margin:26px 0 10px;color:var(--leaf)}
+h3{font-size:21px;line-height:1.3;margin:4px 0 6px}
+h4{font-size:16px;margin:12px 0 4px;color:var(--muted)}
+p{margin:8px 0}
+.note{font-size:16px;color:var(--muted)}
+input,select,textarea{width:100%;max-width:100%;font:inherit;font-size:18px;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink)}
 textarea{min-height:84px;resize:vertical}
 label{display:block;margin:12px 0 4px;font-weight:600}
-.filters{display:grid;grid-template-columns:1fr;gap:4px 12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:12px 0}
-@media (min-width:600px){.filters{grid-template-columns:1fr 1fr}}
-.filters .wide{grid-column:1/-1}
-.filters label{font-size:15px;margin:8px 0 2px}
-.btn{min-height:48px;padding:10px 18px;font:inherit;font-size:17px;font-weight:700;border-radius:12px;border:2px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;max-width:100%}
+/* כותרת עליונה: רצועה ירוקה בלי תמונה. התוכן מיושר לעמודת התוכן */
+.hero{background:linear-gradient(135deg,#2f5f2c 0%,#4f7f3e 55%,#7a9a52 100%);color:#fff;margin:0;padding:12px 0 14px}
+.hero-in{max-width:760px;margin:0 auto;padding:0 16px}
+.hero nav{font-size:15px;margin-bottom:4px}
+.hero nav a{color:#fff;text-decoration:underline}
+.hero .lead{color:#f1f6ea;margin:0 0 10px;font-size:17px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;font:inherit;font-size:17px;font-weight:700;border-radius:14px;border:2px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;max-width:100%;text-decoration:none}
 .btn.ghost{background:transparent;color:var(--accent)}
+.btn.sun{background:var(--sun);border-color:var(--sun);color:#1f1600}
+.hero .btn.sun{background:#f6c75a;border-color:#f6c75a;color:#1f1600}
+.btn.small{min-height:44px;padding:8px 14px;font-size:16px}
+.btn.tiny{min-height:38px;padding:6px 12px;font-size:15px;border-width:1px}
 .btn:disabled{opacity:.5;cursor:default}
-.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-#resultMsg{font-weight:700;margin:10px 0 4px;min-height:24px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.legend-box{margin:6px 0}
+.legend-box summary{font-size:16px;font-weight:700;color:var(--accent);cursor:pointer;min-height:40px;display:flex;align-items:center}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px}
+.src{display:inline-block;font-size:14px;padding:2px 10px;border-radius:999px;border:1px solid transparent}
+.src-place{background:var(--good-bg);color:var(--good-fg)}
+.src-official{background:var(--soft);color:var(--ink);border-color:var(--line)}
+.src-other{background:var(--mid-bg);color:var(--mid-fg)}
+.src-unknown{background:var(--unk-bg);color:var(--unk-fg);border:1px dashed var(--unk-fg)}
+/* המלצות: רשת 2x2 של כפתורים, בלי מסגרת סביבם */
+.recs{margin:10px 0 4px}
+.recs h2{margin:4px 0 6px;font-size:19px}
+.reclist{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (min-width:600px){.reclist{gap:10px}}
+.rec{font:inherit;display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 10px;text-align:start;border-radius:14px;border:2px solid var(--leaf);background:var(--paper);color:var(--leaf);cursor:pointer;font-weight:700;font-size:16px;line-height:1.25}
+.rec[aria-pressed="true"]{background:var(--leaf);color:#fff}
+.rec-icon{flex:0 0 auto;width:28px;height:28px}
+.rec-icon *{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rec-name{flex:1 1 auto;min-width:0}
+.rec-count{flex:0 0 auto;font-size:14px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--ink)}
+.rec[aria-pressed="true"] .rec-count{background:#fff;color:var(--leaf)}
+.rec-why{font-size:15px;color:var(--muted);margin:8px 0 0}
+.rec-why[hidden]{display:none}
+/* סינון */
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:10px 12px;margin:10px 0}
+@media (min-width:600px){.filters{grid-template-columns:1fr 1fr 1fr}}
+.filters .wide{grid-column:1/-1}
+.filters label{font-size:14px;margin:6px 0 2px}
+.filters select,.filters input{padding:8px 10px;font-size:16px}
+.filters .btn{min-height:40px;font-size:15px;padding:6px 12px}
+.more-filters{grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px}
+.more-filters summary{font-weight:700;color:var(--accent);cursor:pointer;min-height:40px;display:flex;align-items:center}
+#shareMsg:empty,#shareLink[hidden]{display:none}
+.filters-inner{display:grid;grid-template-columns:1fr;gap:4px 12px}
+@media (min-width:600px){.filters-inner{grid-template-columns:1fr 1fr}}
+.filters-inner .wide{grid-column:1/-1}
+#shareLink{direction:ltr;font-size:15px}
+#resultMsg{font-weight:700;margin:8px 0 4px;min-height:24px}
+.morebox{margin:10px 0}
+/* מפה */
+.map-box{margin:12px 0}
+.map-box summary{font-weight:700;color:var(--accent);cursor:pointer;min-height:44px;display:flex;align-items:center}
 .map-wrap{margin:12px 0}
-#map{width:100%;height:300px;border-radius:16px;border:1px solid var(--line);background:var(--soft)}
-#mapFallback{border:1px dashed var(--line);border-radius:16px;padding:12px 14px;background:var(--card)}
+#map{width:100%;height:300px;border-radius:18px;border:1px solid var(--line);background:var(--soft)}
+#mapFallback{border:1px dashed var(--line);border-radius:16px;padding:12px 14px;background:var(--paper)}
 #mapFallback ul{padding-inline-start:18px;margin:6px 0}
 #mapFallback li{margin:4px 0}
-.pcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 0}
-.pcard-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.shade-badge{font-size:16px;font-weight:700;padding:5px 12px;border-radius:999px;border:2px solid transparent}
-.shade-yes{background:var(--good);color:var(--goodfg);border-color:var(--goodfg)}
-.shade-part{background:var(--mid);color:var(--midfg);border-color:var(--midfg)}
-.shade-no{background:var(--bad);color:var(--badfg);border-color:var(--badfg)}
-.shade-unk{background:var(--unk);color:var(--unkfg);border:2px dashed var(--unkfg)}
-.type-badge{font-size:14px;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--fg)}
-.pmeta{color:var(--muted);margin:4px 0}
+/* כרטיסים */
+#plist{display:block}
+.pcard{background:var(--paper);border:1px solid var(--line);border-inline-start:7px solid var(--line);border-radius:18px;padding:14px 16px 14px 14px;margin:14px 0;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.pcard.s-yes{border-inline-start-color:var(--leaf-2)}
+.pcard.s-partial{border-inline-start-color:var(--sun)}
+.pcard.s-no{border-inline-start-color:var(--clay)}
+.pcard.s-closed{border-inline-start-color:var(--bad-fg);opacity:.96}
+.pcard-head{display:flex;gap:12px;align-items:flex-start}
+.ptype-icon{flex:0 0 auto;width:48px;height:48px;border-radius:14px;background:var(--soft);padding:8px}
+.ptype-icon path,.ptype-icon circle,.ptype-icon rect,.ptype-icon line{fill:none;stroke:var(--leaf);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ptype-icon .fill{fill:var(--leaf-2);stroke:none}
+.pcard-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px}
+.shade-badge{font-size:15px;font-weight:700;padding:4px 12px;border-radius:999px;border:2px solid transparent}
+.shade-yes{background:var(--good-bg);color:var(--good-fg);border-color:var(--good-fg)}
+.shade-part{background:var(--mid-bg);color:var(--mid-fg);border-color:var(--mid-fg)}
+.shade-no{background:var(--bad-bg);color:var(--bad-fg);border-color:var(--bad-fg)}
+.shade-unk{background:var(--unk-bg);color:var(--unk-fg);border:2px dashed var(--unk-fg)}
+.type-badge{font-size:14px;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--ink)}
+.pmeta{color:var(--muted);margin:2px 0}
 .pchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.chip{font-size:14px;padding:2px 9px;border-radius:999px;background:var(--unk);color:var(--unkfg)}
-.chip.yes{background:var(--good);color:var(--goodfg)}
-.chip.no{background:var(--bad);color:var(--badfg)}
+.chip{font-size:14px;padding:2px 9px;border-radius:999px;background:var(--unk-bg);color:var(--unk-fg)}
+.chip.yes{background:var(--good-bg);color:var(--good-fg)}
+.chip.no{background:var(--bad-bg);color:var(--bad-fg)}
 .psum{margin:6px 0}
+.pactions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .pdetails{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
-.pdetails[hidden]{display:none}
 .pfields{margin:0}
 .prow{border-bottom:1px solid var(--line);padding:8px 0}
 .prow dt{font-weight:700}
 .prow dd{margin:2px 0 0 0}
 .pval{font-weight:600}
-.ptext,.psrc,.pline{color:var(--fg);margin:2px 0}
+.ptext,.psrc,.pline{color:var(--ink);margin:2px 0}
 .pdate{color:var(--muted);font-size:15px;margin-inline-start:8px}
-.src{display:inline-block;font-size:14px;padding:2px 9px;border-radius:999px;margin-inline-end:8px}
-.src-place{background:var(--good);color:var(--goodfg)}
-.src-official{background:var(--soft);color:var(--fg)}
-.src-other{background:var(--mid);color:var(--midfg)}
-.src-unknown{background:var(--unk);color:var(--unkfg);border:1px dashed var(--unkfg)}
+.pmissing{margin:8px 0}
 .pblock{margin-top:10px}
 .prow1{margin:2px 0}
-.pmaplink{display:inline-block;margin-top:8px}
 .pfig{margin:10px 0}
 .pfig img{max-width:100%;height:auto;border-radius:12px;display:block}
-.add{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:24px}
-.add summary{font-size:20px;font-weight:700;cursor:pointer;color:var(--accent)}
+.status-closed{font-size:15px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--bad-bg);color:var(--bad-fg);border:2px solid var(--bad-fg)}
+.status-part{font-size:15px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--mid-bg);color:var(--mid-fg);border:2px solid var(--mid-fg)}
+.pdetails-toggle{margin-top:6px}
+.closedbox{margin:14px 0}
+/* הוספת מקום */
+.addbar{display:none}
+.add-wrap{margin-top:26px}
+.add{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:12px 16px;scroll-margin-top:12px}
+.add summary{font-size:20px;font-weight:700;cursor:pointer;color:var(--accent);min-height:44px;display:flex;align-items:center}
 .grid2{display:grid;grid-template-columns:1fr;gap:0 12px}
 @media (min-width:600px){.grid2{grid-template-columns:1fr 1fr}}
 #submitMsg{min-height:24px;font-weight:700;margin:10px 0}
 #submitMsg.ok{color:var(--ok)}
 #submitMsg.err{color:var(--err)}
 .errlist{margin:0;padding-inline-start:18px;font-weight:600}
-.legend{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+/* נייד: כפתור הוספה קבוע בתחתית */
+@media (max-width:599px){
+  .addbar{display:block;position:fixed;inset-inline:0;bottom:0;z-index:5;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.08)}
+  .addbar .btn{width:100%;min-height:52px;font-size:19px}
+  .addbar[hidden]{display:none !important}
+}
 .hidden{display:none !important}
-.more-filters{grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px}
-.more-filters summary{font-weight:700;color:var(--accent);cursor:pointer;min-height:44px;display:flex;align-items:center}
-.filters-inner{display:grid;grid-template-columns:1fr;gap:4px 12px}
-@media (min-width:600px){.filters-inner{grid-template-columns:1fr 1fr}}
-.filters-inner .wide{grid-column:1/-1}
-.map-box{margin:12px 0}
-.map-box summary{font-weight:700;color:var(--accent);cursor:pointer;min-height:44px;display:flex;align-items:center}
-.status-closed{font-size:15px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--bad);color:var(--badfg);border:2px solid var(--badfg)}
-.status-part{font-size:15px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--mid);color:var(--midfg);border:2px solid var(--midfg)}
-.pactions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.btn.small{min-height:44px;padding:8px 14px;font-size:16px;text-decoration:none;display:inline-flex;align-items:center}
-.pmissing{margin:8px 0}
-#shareLink{direction:ltr;font-size:15px}
-.closedbox{margin:12px 0}
 [hidden]{display:none !important}
 </style>
 </head>
 <body>
-<main>
-  <nav><a id="back" href="index.html">חזרה לדף הראשי</a></nav>
-  <h1>מקומות להפעלות</h1>
-  <p class="lead">מקומות להפעלות ODT לקבוצות. ליד כל נתון כתוב מאיפה הוא. לפני שסוגרים, מתקשרים למקום ומוודאים.</p>
-  <div class="legend note">
-    <span class="src src-place">אומת מול המקום</span>
-    <span class="src src-official">מאתר רשמי</span>
-    <span class="src src-other">ממקור אחר</span>
-    <span class="src src-unknown">לא ידוע</span>
+<header class="hero">
+  <div class="hero-in">
+    <nav><a id="back" href="index.html">חזרה לדף הראשי</a></nav>
+    <h1>מקומות להפעלות</h1>
+    <p class="lead">מקומות להפעלות ODT לקבוצות. ליד כל נתון כתוב מאיפה הוא. לפני שסוגרים, מתקשרים למקום ומוודאים.</p>
+    <div class="hero-actions">
+      <a class="btn sun" id="addBtn" href="places.html#add" hidden>להוסיף מקום</a>
+    </div>
   </div>
+</header>
+
+<main>
   <p class="note" id="generated"></p>
+  <details class="legend-box">
+    <summary>מה הצבעים אומרים</summary>
+    <div class="legend note">
+      <span class="src src-place">אומת מול המקום</span>
+      <span class="src src-official">מאתר רשמי</span>
+      <span class="src src-other">ממקור אחר</span>
+      <span class="src src-unknown">לא ידוע</span>
+    </div>
+  </details>
+
+  <section class="recs" id="recs" aria-label="המלצות" hidden>
+    <h2>מה מתאים לכם?</h2>
+    <div class="reclist" id="recList"></div>
+    <p class="rec-why" id="recWhy" hidden></p>
+  </section>
 
   <section class="filters" aria-label="סינון">
     <div><label for="fRegion">אזור</label><select id="fRegion"></select></div>
@@ -129,8 +192,8 @@ label{display:block;margin:12px 0 4px;font-weight:600}
       </div>
     </details>
     <div class="wide btnrow">
-      <button class="btn ghost" id="fReset" type="button">איפוס הסינון</button>
-      <button class="btn ghost" id="shareBtn" type="button">שיתוף הסינון</button>
+      <button class="btn ghost tiny" id="fReset" type="button">איפוס הסינון</button>
+      <button class="btn ghost tiny" id="shareBtn" type="button">שיתוף הסינון</button>
     </div>
     <div class="wide">
       <input id="shareLink" type="text" readonly hidden aria-label="קישור לסינון הנוכחי">
@@ -152,9 +215,11 @@ label{display:block;margin:12px 0 4px;font-weight:600}
   </details>
 
   <section id="plist" aria-label="רשימת מקומות"></section>
+  <p class="morebox"><button class="btn ghost" id="morePlaces" type="button" hidden></button></p>
   <p class="closedbox"><button class="btn ghost" id="showClosed" type="button" hidden></button></p>
 
-  <details class="add" id="addPlace" hidden style="display:none">
+  <section class="add-wrap" id="add" hidden>
+  <details class="add" id="addPlace">
     <summary>להוסיף מקום</summary>
     <p class="note">המקום שתוסיפו יופיע באתר רק אחרי שיוסף יאשר אותו. בלי אנשים בתמונות, ורק תמונה שצילמתם בעצמכם או שמותר לפרסם.</p>
     <div class="grid2">
@@ -202,7 +267,10 @@ label{display:block;margin:12px 0 4px;font-weight:600}
     <div class="btnrow"><button class="btn" id="submitPlace" type="button">שליחה לאישור</button></div>
     <div id="submitMsg" role="status" aria-live="polite"></div>
   </details>
+  </section>
 </main>
+
+<div class="addbar" id="addBar" hidden><a class="btn sun" id="addBarBtn" href="places.html#add">להוסיף מקום</a></div>
 
 <script id="inline-data" type="application/json"></script>
 <script src="vendor/leaflet/leaflet.js"></script>

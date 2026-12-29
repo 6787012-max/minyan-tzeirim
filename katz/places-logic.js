@@ -284,6 +284,31 @@
   var mapTileConfig = { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', name: 'OpenStreetMap',
     attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' };
 
+  /* ── מתג הוספת מקום: כבוי = הכפתור והטופס מוסתרים לגמרי, וגם #add לא פותח כלום ── */
+  var ADD_ENABLED = false;
+
+  /* ── המלצות: רק מנתון ידוע. unknown לעולם לא מתאים. מקום סגור לא מומלץ ── */
+  var PAGE_SIZE = 30;
+  var RECS = [
+    { id: 'summer', title: 'הכי מתאים בקיץ', why: 'יש צל וגם מים, לפי מה שפורסם',
+      match: function (p) { return fieldValue(p, 'shade') === 'yes' && fieldValue(p, 'water') === 'yes'; } },
+    { id: 'big', title: 'לקבוצה גדולה', why: 'פורסם שהמקום מתאים ל-200 או 300 איש',
+      match: function (p) { return (p.groups || {})['200'] === 'yes' || (p.groups || {})['300'] === 'yes'; } },
+    { id: 'free', title: 'כניסה חינם', why: 'אין תשלום לכניסה, לפי מה שפורסם. מקום שקבוצות משלמות בו לא נכלל',
+      match: function (p) { return fieldValue(p, 'price') === 'no'; } },
+    { id: 'indoor', title: 'מקום מקורה', why: 'פורסם שיש מקום מקורה',
+      match: function (p) { return fieldValue(p, 'indoor_space') === 'yes'; } }
+  ];
+
+  /* מחזיר רק המלצות שיש להן לפחות מקום אחד. מקום סגור לא נכלל */
+  function recommendations(places) {
+    var open = (places || []).filter(function (p) { return p.status !== 'closed'; });
+    return RECS.map(function (r) {
+      var list = open.filter(r.match);
+      return { id: r.id, title: r.title, why: r.why, count: list.length, places: list };
+    }).filter(function (r) { return r.count > 0; });
+  }
+
   return {
     REGIONS: REGIONS, TYPES: TYPES, GROUP_SIZES: GROUP_SIZES, FIELD_ORDER: FIELD_ORDER, FIELD_NAMES: FIELD_NAMES,
     MAX_PHOTOS: MAX_PHOTOS, MAX_B64: MAX_B64,
@@ -291,6 +316,7 @@
     mapLink: mapLink, filterPlaces: filterPlaces, targetSize: targetSize,
     validateSubmission: validateSubmission, containsMarkup: containsMarkup,
     sortPlaces: sortPlaces, groupChips: groupChips, detailPlan: detailPlan, missingLine: missingLine,
-    fmtDate: fmtDate, filtersToQuery: filtersToQuery, filtersFromQuery: filtersFromQuery, mapTileConfig: mapTileConfig
+    fmtDate: fmtDate, filtersToQuery: filtersToQuery, filtersFromQuery: filtersFromQuery, mapTileConfig: mapTileConfig,
+    ADD_ENABLED: ADD_ENABLED, PAGE_SIZE: PAGE_SIZE, RECS: RECS, recommendations: recommendations
   };
 });

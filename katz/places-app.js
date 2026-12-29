@@ -9,6 +9,9 @@
   var map = null, markers = null, mapFailed = false, tilesOk = 0, tilesBad = 0;
   var photos = [];
   var closedVisible = false;
+  var activeRec = '';
+  var RECS_ALL = [];
+  var pageLimit = 0, lastFilterKey = '';
   var MORE_FILTERS = ['fType', 'fWater', 'fToilets', 'fPrice'];
   var FILTER_BY_QUERY = { region: 'fRegion', type: 'fType', group: 'fGroup', shade: 'fShade',
     water: 'fWater', toilets: 'fToilets', price: 'fPrice', q: 'fQ' };
@@ -51,17 +54,117 @@
     $('fReset').addEventListener('click', function () {
       ['fRegion', 'fType', 'fGroup', 'fShade', 'fWater', 'fToilets', 'fPrice'].forEach(function (id) { $(id).value = ''; });
       $('fQ').value = '';
+      activeRec = '';
       render();
     });
     $('shareBtn').addEventListener('click', share);
+    $('morePlaces').addEventListener('click', function () {
+      pageLimit += PL.PAGE_SIZE;
+      render();
+    });
     $('showClosed').addEventListener('click', function () {
       closedVisible = !closedVisible;
       render();
     });
     $('generated').textContent = DATA.generated_at ? 'הנתונים עודכנו: ' + (PL.fmtDate(DATA.generated_at) || DATA.generated_at) : '';
     setupForm();
+    applyAddSwitch();
+    RECS_ALL = PL.recommendations(DATA.places);
     initMap();
     render();
+  }
+
+  /* ── מתג הוספת מקום: כבוי = כפתור, סרגל תחתון וטופס מוסתרים, ו-#add לא פותח כלום ── */
+  function applyAddSwitch() {
+    var on = PL.ADD_ENABLED === true;
+    $('add').hidden = !on;
+    $('addBtn').hidden = !on;
+    $('addBar').hidden = !on;
+    if (on && location.hash === '#add') {
+      $('addPlace').open = true;
+      $('add').scrollIntoView();
+    }
+  }
+
+  /* ── המלצות: רשת 2x2 של כפתורים עם סמל, שם ומונה. לחיצה מסננת, ולחיצה שנייה מבטלת.
+     שורת ה"למה" מופיעה רק אחרי בחירה ── */
+  var REC_ICONS = {
+    summer: [['circle', null, [24, 24, 8]], ['path', 'M24 6 V12 M24 36 V42 M6 24 H12 M36 24 H42 M11 11 L15 15 M33 33 L37 37 M37 11 L33 15 M15 33 L11 37']],
+    big: [['circle', null, [16, 18, 6]], ['circle', null, [32, 18, 6]], ['path', 'M6 40 C6 30 26 30 26 40 M22 40 C22 30 42 30 42 40']],
+    free: [['path', 'M6 16 H42 V22 A4 4 0 0 0 42 30 V34 H6 V30 A4 4 0 0 0 6 22 Z'], ['path', 'M30 16 V34']],
+    indoor: [['path', 'M6 42 V20 L24 8 L42 20 V42 Z'], ['path', 'M6 42 H42'], ['rect', null, [18, 28, 12, 14]]]
+  };
+  function renderRecs() {
+    var box = $('recs');
+    var list = $('recList');
+    list.textContent = '';
+    box.hidden = RECS_ALL.length === 0;
+    RECS_ALL.forEach(function (r) {
+      var b = el('button', 'rec');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(activeRec === r.id));
+      b.appendChild(svgIcon(REC_ICONS[r.id] || [], 'rec-icon'));
+      b.appendChild(el('span', 'rec-name', r.title));
+      b.appendChild(el('span', 'rec-count', String(r.count)));
+      b.addEventListener('click', function () {
+        activeRec = activeRec === r.id ? '' : r.id;
+        render();
+      });
+      list.appendChild(b);
+    });
+    var rec = activeRecord();
+    var why = $('recWhy');
+    why.textContent = rec ? rec.why : '';
+    why.hidden = !rec;
+  }
+
+  function activeRecord() {
+    for (var i = 0; i < RECS_ALL.length; i++) if (RECS_ALL[i].id === activeRec) return RECS_ALL[i];
+    return null;
+  }
+
+  /* ── אייקונים לסוגי מקום: ציור בקוד בלבד (בלי אנשים ובלי תמונות מהרשת) ── */
+  var NS = 'http://www.w3.org/2000/svg';
+  var TYPE_ICON_SHAPES = {
+    'בית הארחה': [['path', 'M6 40 V22 L24 10 L42 22 V40 Z'], ['path', 'M19 40 V30 H29 V40'], ['rect', null, [11, 24, 6, 6]]],
+    'אולם קטן': [['path', 'M8 20 L24 10 L40 20 Z'], ['path', 'M12 22 V38 M20 22 V38 M28 22 V38 M36 22 V38'], ['path', 'M8 40 H40']],
+    'פארק': [['circle', null, [24, 18, 10]], ['path', 'M24 28 V40'], ['path', 'M18 40 H30']],
+    'יער או חניון': [['path', 'M14 36 L8 20 L13 20 L6 8 L24 8 L17 20 L22 20 Z'], ['path', 'M30 40 L24 26 L29 26 L22 14 L38 14 L31 26 L36 26 Z']],
+    'מקום פתוח': [['circle', null, [34, 14, 6]], ['path', 'M4 40 C12 26 22 26 28 34 C32 28 38 28 44 38 V40 Z']],
+    'חוות פעילות': [['path', 'M24 40 V22'], ['path', 'M24 24 C24 14 16 10 10 12 C12 20 16 24 24 24 Z'], ['path', 'M24 22 C24 12 32 8 38 10 C36 18 32 22 24 22 Z']]
+  };
+  /* סמלים נבנים עם createElementNS מתוך צורות קבועות בקוד, בלי HTML ובלי תמונות מהרשת */
+  function svgIcon(shapes, cls) {
+    var span = el('span', cls || 'ptype-icon');
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 48 48');
+    svg.setAttribute('width', '32');
+    svg.setAttribute('height', '32');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    shapes.forEach(function (sh) {
+      var n = document.createElementNS(NS, sh[0]);
+      if (sh[1]) n.setAttribute('d', sh[1]);
+      if (sh[2]) {
+        var v = sh[2];
+        if (sh[0] === 'circle') { n.setAttribute('cx', v[0]); n.setAttribute('cy', v[1]); n.setAttribute('r', v[2]); }
+        else { n.setAttribute('x', v[0]); n.setAttribute('y', v[1]); n.setAttribute('width', v[2]); n.setAttribute('height', v[3]); }
+      }
+      svg.appendChild(n);
+    });
+    span.appendChild(svg);
+    return span;
+  }
+  function typeIcon(type) {
+    return svgIcon(TYPE_ICON_SHAPES[type] || [['circle', null, [24, 24, 12]]], 'ptype-icon');
+  }
+  function cardTone(p) {
+    if (p.status === 'closed') return 's-closed';
+    var v = p.fields && p.fields.shade ? p.fields.shade.value : 'unknown';
+    if (v === 'yes') return 's-yes';
+    if (v === 'partial') return 's-partial';
+    if (v === 'no') return 's-no';
+    return '';
   }
 
   function option(sel, value, label) {
@@ -156,29 +259,53 @@
     return n + ' מקומות סגורים מוסתרים, להציג';
   }
 
+  /* מפתח של כל מה שמשנה את התוצאה. שינוי כלשהו מחזיר את הרשימה לעמוד הראשון */
+  function filterKey(f, rec) {
+    return JSON.stringify([f, rec ? rec.id : '', closedVisible]);
+  }
+
   function render() {
     var f = currentFilters();
     var res = PL.filterPlaces(DATA.places, f);
+    var rec = activeRecord();
+    if (rec) {
+      var ids = {};
+      rec.places.forEach(function (p) { ids[p.id] = true; });
+      res.shown = res.shown.filter(function (p) { return ids[p.id]; });
+    }
+    renderRecs();
+    var key = filterKey(f, rec);
+    if (key !== lastFilterKey) { pageLimit = PL.PAGE_SIZE; lastFilterKey = key; }
     var open = PL.sortPlaces(res.shown.filter(function (p) { return p.status !== 'closed'; }));
     var closedList = PL.sortPlaces(res.shown.filter(function (p) { return p.status === 'closed'; }));
+    // כל התאמות לסינון: הן למונה ולמפה. הרשימה מציגה רק עמוד אחד בכל פעם
+    var all = open.concat(closedVisible ? closedList : []);
     var list = $('plist');
     list.textContent = '';
-    open.forEach(function (p) { list.appendChild(card(p)); });
-    if (closedVisible) closedList.forEach(function (p) { list.appendChild(card(p)); });
-    var shownCount = open.length + (closedVisible ? closedList.length : 0);
-    $('resultMsg').textContent = resultText(res, shownCount);
-    if (DATA.places.length && !shownCount) {
+    var visible = all.slice(0, pageLimit);
+    visible.forEach(function (p) { list.appendChild(card(p)); });
+    var text = (rec ? 'המלצה: ' + rec.title + '. ' : '') + resultText(res, all.length);
+    if (all.length > visible.length) text += ' מוצגים ברשימה ' + visible.length + '.';
+    $('resultMsg').textContent = text;
+    if (DATA.places.length && !all.length) {
       list.appendChild(el('p', 'note', 'אין מקום שמתאים לסינון הזה. אפשר לאפס את הסינון.'));
     }
+    var more = $('morePlaces');
+    var left = all.length - visible.length;
+    more.hidden = left <= 0;
+    more.textContent = 'עוד מקומות (נותרו ' + left + ')';
     var btn = $('showClosed');
     btn.hidden = closedList.length === 0;
     btn.textContent = closedToggleText(closedList.length);
-    updateMap(open.concat(closedVisible ? closedList : []));
+    updateMap(all);
   }
 
   function card(p) {
     var c = el('article', 'pcard');
+    var tone = cardTone(p);
+    if (tone) c.classList.add(tone);
     var top = el('div', 'pcard-top');
+    top.appendChild(typeIcon(p.type));
     var info = PL.shadeInfo(p.fields && p.fields.shade ? p.fields.shade.value : 'unknown');
     top.appendChild(el('span', 'shade-badge ' + info.tone, info.label));
     top.appendChild(el('span', 'type-badge', p.type || ''));
@@ -196,6 +323,8 @@
       chips.appendChild(el('span', 'chip ' + ch.tone, ch.text));
     });
     c.appendChild(chips);
+    // קיבולת שמגיעה מחלל חיצוני (מרפסת, חצר) מוצגת כבר על הכרטיס, כדי שלא תיראה כקיבולת מקורה
+    if (/חיצונ|מרפסת/.test(p.groups_basis || '')) c.appendChild(el('p', 'pmissing note', p.groups_basis));
     c.appendChild(el('p', 'psum', p.summary || ''));
 
     var actions = el('p', 'pactions');
@@ -231,7 +360,10 @@
     var row = el('div', 'prow');
     row.appendChild(el('dt', '', PL.FIELD_NAMES[k] || k));
     var dd = el('dd', '');
-    dd.appendChild(el('div', 'pval', PL.fieldValueLabel(k, f.value)));
+    var label = PL.fieldValueLabel(k, f.value);
+    // מחיר שהמקור כתב שהוא משוער, מסומן כך בתצוגה
+    if (k === 'price' && f.text && f.text.indexOf('מחיר משוער') !== -1) label += ' (מחיר משוער)';
+    dd.appendChild(el('div', 'pval', label));
     if (f.text) dd.appendChild(el('div', 'ptext', f.text));
     dd.appendChild(el('span', 'src src-' + (f.level || 'unknown'), PL.sourceLabel(f.level)));
     if (f.date) dd.appendChild(el('span', 'pdate', 'נבדק ' + PL.fmtDate(f.date)));
